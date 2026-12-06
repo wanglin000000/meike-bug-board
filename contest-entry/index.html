@@ -9,7 +9,7 @@
 body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
  background:radial-gradient(1200px 600px at 50% -10%,#1a2740,#04070e 70%);color:#e8edf5;
  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-.card{width:100%;max-width:440px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+.card{width:100%;max-width:460px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
  border-radius:20px;padding:36px 28px;text-align:center;backdrop-filter:blur(12px)}
 .logo{font-size:13px;letter-spacing:3px;color:#f0862a;font-weight:700;margin-bottom:14px}
 h1{font-size:22px;font-weight:700;margin-bottom:8px;line-height:1.4}
@@ -23,11 +23,14 @@ h1{font-size:22px;font-weight:700;margin-bottom:8px;line-height:1.4}
 .tip{font-size:12px;color:#7d8ba1;margin-top:20px;line-height:1.6}
 .err{display:none;color:#ffb4b4;font-size:13px;margin-top:14px;line-height:1.6}
 .count{font-size:13px;color:#9aa8bd;margin-top:6px}
+.tag{display:inline-block;font-size:11px;color:#f0862a;border:1px solid rgba(240,134,42,.4);
+ border-radius:20px;padding:3px 10px;margin-bottom:16px}
 </style>
 </head>
 <body>
 <div class="card">
   <div class="logo">MOJI · AI CONTEST</div>
+  <div class="tag" id="tag" style="display:none">专属入口 · 免密登录</div>
   <h1>墨迹天气 · AI 应用创新大赛</h1>
   <div class="sub">作品展示 · 评分评审台</div>
   <div class="spin" id="spin"></div>
@@ -41,21 +44,29 @@ h1{font-size:22px;font-weight:700;margin-bottom:8px;line-height:1.4}
 var FALLBACK = "https://developing-incorporate-coding-discharge.trycloudflare.com";
 var LAN = "http://192.168.3.69:8899";
 var CFG = "current.json";
+var t = new URLSearchParams(location.search).get('t') || '';
 var done=false;
+function withToken(base){
+  if(!t) return base;
+  try{ var u=new URL(base); u.searchParams.set('t',t); return u.toString(); }
+  catch(e){ return base + (base.indexOf('?')>=0?'&':'?') + 't=' + encodeURIComponent(t); }
+}
 function show(url){
   if(done) return; done=true;
+  var target = withToken(url);
   document.getElementById('spin').style.display='none';
-  document.getElementById('cnt').textContent='连接已就绪';
-  var g=document.getElementById('go'); g.href=url; g.style.display='block';
-  document.getElementById('lan').style.display='block';
-  setTimeout(function(){ location.replace(url); }, 1200);
+  document.getElementById('cnt').textContent='连接已就绪' + (t?'（已识别身份）':'');
+  var g=document.getElementById('go'); g.href=target; g.style.display='block';
+  var l=document.getElementById('lan'); l.href=withToken(LAN); l.style.display='block';
+  if(t) document.getElementById('tag').style.display='inline-block';
+  setTimeout(function(){ location.replace(target); }, 1200);
 }
 function fail(msg){
   document.getElementById('spin').style.display='none';
   document.getElementById('cnt').textContent='';
   var e=document.getElementById('err'); e.style.display='block';
   e.textContent=msg+' 可先用「内网地址」进入，或稍后刷新。';
-  document.getElementById('lan').style.display='block';
+  var l=document.getElementById('lan'); l.href=withToken(LAN); l.style.display='block';
 }
 fetch(CFG+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
   var u=(d&&d.url)||FALLBACK; show(u);
