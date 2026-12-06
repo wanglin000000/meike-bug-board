@@ -3,78 +3,83 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>墨迹天气 · AI 应用创���大赛 | 入口</title>
+<title>墨迹天气 · AI 应用创新大赛</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
  background:radial-gradient(1200px 600px at 50% -10%,#1a2740,#04070e 70%);color:#e8edf5;
  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-.card{width:100%;max-width:460px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
- border-radius:20px;padding:36px 28px;text-align:center;backdrop-filter:blur(12px)}
-.logo{font-size:13px;letter-spacing:3px;color:#f0862a;font-weight:700;margin-bottom:14px}
-.tag{display:inline-block;font-size:11px;color:#f0862a;border:1px solid rgba(240,134,42,.4);
- border-radius:20px;padding:3px 10px;margin-bottom:16px}
-h1{font-size:22px;font-weight:700;margin-bottom:8px;line-height:1.4}
-.sub{font-size:13px;color:#9aa8bd;margin-bottom:28px;line-height:1.6}
-.spin{width:38px;height:38px;border:3px solid rgba(240,134,42,.25);border-top-color:#f0862a;
- border-radius:50%;margin:0 auto 18px;animation:r .8s linear infinite}
+.loading{text-align:center}
+.spin{width:34px;height:34px;border:3px solid rgba(240,134,42,.25);border-top-color:#f0862a;
+ border-radius:50%;margin:0 auto 14px;animation:r .8s linear infinite}
 @keyframes r{to{transform:rotate(360deg)}}
+.ldtxt{font-size:13px;color:#9aa8bd;letter-spacing:.5px}
+.card{width:100%;max-width:460px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+ border-radius:20px;padding:34px 26px;text-align:center}
+.logo{font-size:12px;letter-spacing:3px;color:#f0862a;font-weight:700;margin-bottom:12px}
+h1{font-size:20px;font-weight:700;margin-bottom:8px;line-height:1.4}
+.sub{font-size:13px;color:#9aa8bd;margin-bottom:22px}
 .btn{display:block;width:100%;padding:14px;border:none;border-radius:12px;background:#f0862a;color:#0a0d14;
- font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;margin-top:12px}
+ font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;margin-top:10px}
 .btn.ghost{background:rgba(255,255,255,.08);color:#cfd8e6;border:1px solid rgba(255,255,255,.15)}
-.tip{font-size:12px;color:#7d8ba1;margin-top:20px;line-height:1.6}
-.err{display:none;color:#ffb4b4;font-size:13px;margin-top:14px;line-height:1.6}
-.count{font-size:13px;color:#9aa8bd;margin-top:6px}
+.tip{font-size:12px;color:#7d8ba1;margin-top:18px;line-height:1.6}
+.err{color:#ffb4b4;font-size:13px;margin:12px 0;line-height:1.6}
 </style>
+<script>
+/* 放在 head：解析到此处即开始跳转，不等 body 渲染，用户几乎看不到本页 */
+(function(){
+  var FALLBACK = "https://answered-ave-dark-pickup.trycloudflare.com";
+  var LAN = "http://192.168.3.69:8899";
+  var t = '';
+  try { t = new URLSearchParams(location.search).get('t') || ''; } catch(e){}
+  var done = false;
+  function withToken(base){
+    if(!t) return base;
+    try { var u=new URL(base); u.searchParams.set('t',t); return u.toString(); }
+    catch(e){ return base + (base.indexOf('?')>=0?'&':'?') + 't=' + encodeURIComponent(t); }
+  }
+  function go(base){
+    if(done) return; done = true;
+    window.__go = null; window.__fail = null;
+    location.replace(withToken(base));
+  }
+  window.__go = go;
+  window.__fail = function(msg){
+    if(done) return; done = true;
+    window.addEventListener('DOMContentLoaded', function(){
+      var ld=document.getElementById('ld'), card=document.getElementById('card');
+      if(ld) ld.style.display='none';
+      if(card) card.style.display='block';
+      var e=document.getElementById('err'); if(e) e.textContent=msg;
+      var g=document.getElementById('go'); if(g){ g.href=withToken(FALLBACK); }
+      var l=document.getElementById('lan'); if(l){ l.href=withToken(LAN); }
+    });
+  };
+  // 并行校准地址；250ms 内没回来就用内联地址直跳
+  try {
+    fetch('current.json?t='+Date.now(), {cache:'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(d){ go((d && d.url) || FALLBACK); })
+      .catch(function(){ go(FALLBACK); });
+  } catch(e) { go(FALLBACK); }
+  setTimeout(function(){ go(FALLBACK); }, 250);
+})();
+</script>
 </head>
 <body>
-<div class="card">
+<div class="loading" id="ld">
+  <div class="spin"></div>
+  <div class="ldtxt">正在进入评审台…</div>
+</div>
+
+<div class="card" id="card" style="display:none">
   <div class="logo">MOJI · AI CONTEST</div>
-  <div class="tag" id="tag" style="display:none">专属入口 · 免密登录</div>
   <h1>墨迹天气 · AI 应用创新大赛</h1>
   <div class="sub">作品展示 · 评分评审台</div>
-  <div class="spin" id="spin"></div>
-  <div class="count" id="cnt">正在连接评审系统…</div>
-  <a class="btn" id="go" style="display:none" href="#">立即进入评审台</a>
-  <a class="btn ghost" id="lan" href="http://192.168.3.69:8899" style="display:none">用内网地址进入（公司 WiFi）</a>
-  <div class="err" id="err"></div>
-  <div class="tip" id="tip">本页面是固定入口，会自动连接到当前可用的评审服务器。<br>若未自动跳转，请点上方按钮。</div>
+  <div class="err" id="err">暂时连不上评审服务器。</div>
+  <a class="btn" id="go" href="#">重新进入评审台</a>
+  <a class="btn ghost" id="lan" href="http://192.168.3.69:8899">用内网地址进入（公司 WiFi）</a>
+  <div class="tip">若反复失败，请稍等 1 分钟后刷新本页；或在公司 WiFi 下用内网地址进入。</div>
 </div>
-<script>
-var FALLBACK = "https://answered-ave-dark-pickup.trycloudflare.com";
-var LAN = "http://192.168.3.69:8899";
-var CFG = "current.json";
-var t = new URLSearchParams(location.search).get('t') || '';
-var done=false;
-function withToken(base){
-  if(!t) return base;
-  try{ var u=new URL(base); u.searchParams.set('t',t); return u.toString(); }
-  catch(e){ return base + (base.indexOf('?')>=0?'&':'?') + 't=' + encodeURIComponent(t); }
-}
-function show(url){
-  if(done) return; done=true;
-  var target = withToken(url);
-  document.getElementById('cnt').textContent='正在进入评审台…';
-  var g=document.getElementById('go'); g.href=target;
-  var l=document.getElementById('lan'); l.href=withToken(LAN);
-  // 拿到地址立即跳转，不做停留；按钮仅作兜底（跳转被拦截时手动点）
-  location.replace(target);
-}
-function fail(msg){
-  document.getElementById('spin').style.display='none';
-  document.getElementById('cnt').textContent='';
-  var e=document.getElementById('err'); e.style.display='block';
-  e.textContent=msg+' 可先用「内网地址」进入，或稍后刷新。';
-  var l=document.getElementById('lan'); l.href=withToken(LAN); l.style.display='block';
-}
-fetch(CFG+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
-  var u=(d&&d.url)||FALLBACK; show(u);
-}).catch(function(){
-  if(FALLBACK && FALLBACK.indexOf('http')===0) show(FALLBACK);
-  else fail('暂时无法获取服务器地址。');
-});
-// current.json 若加载慢，1.2 秒后直接用内联地址跳走，避免停在过渡页
-setTimeout(function(){ if(!done){ if(FALLBACK&&FALLBACK.indexOf('http')===0) show(FALLBACK); else fail('暂时无法获取服务器地址。'); } }, 1200);
-</script>
 </body>
 </html>
