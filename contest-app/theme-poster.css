@@ -1,0 +1,548 @@
+/* ============================================================
+   海报主题层（theme-poster.css）
+   ------------------------------------------------------------
+   视觉基线取自公司已认可的《AI 应用创新大赛》海报：
+     · 底色   #04070E（近黑深蓝）
+     · 强调   #F0862A（墨迹品牌橙，即 logo 里 "ji" 的颜色）
+     · 光晕   蓝色 rgba(0,64,180)/rgba(0,54,150) + 橙色 rgba(240,134,42)
+     · 字体   PingFang SC，大字号 + 宽字距 + 高对比
+     · 元素   胶囊标签(999px)、径向光晕、细描边圆环、渐变分隔线
+
+   实现策略：本文件在 style.css 之后加载，只做「覆盖」不删旧样式，
+   保证原有 478 行 CSS 里的每一个类都仍有效，降低改坏风险。
+   ============================================================ */
+
+/* ---------- 1. 调色板与语义变量 ---------- */
+:root{
+  /* 品牌 */
+  --mj-orange:#F0862A;
+  --mj-orange-soft:#FFC98A;
+  --mj-orange-dim:rgba(240,134,42,.14);
+  --mj-orange-line:rgba(240,134,42,.42);
+
+  /* 底色层级：canvas < surface < raised */
+  --mj-canvas:#04070E;
+  --mj-surface:rgba(255,255,255,.042);
+  --mj-surface-2:rgba(255,255,255,.062);
+  --mj-raised:rgba(255,255,255,.085);
+  --mj-line:rgba(255,255,255,.10);
+  --mj-line-2:rgba(255,255,255,.17);
+
+  /* 文字三级 + 强调 */
+  --mj-text:#F2F6FC;
+  --mj-text-2:rgba(255,255,255,.74);
+  --mj-text-3:rgba(255,255,255,.46);
+  --mj-text-4:rgba(255,255,255,.30);
+  --mj-blue:#5B9BFF;
+
+  /* 覆盖旧变量（旧组件继续读这些名字） */
+  --navy:#0A1220;
+  --navy2:#101B2E;
+  --blue:var(--mj-orange);
+  --blue-soft:var(--mj-orange-dim);
+  --blue-line:var(--mj-orange-line);
+  --bg:var(--mj-canvas);
+  --card:transparent;
+  --text:var(--mj-text);
+  --muted:var(--mj-text-3);
+  --line:var(--mj-line);
+  --ok:#3DDC97; --warn:#F0862A; --danger:#FF6B5E; --gold:#F2C94C;
+  --shadow:none;
+  --radius:14px;
+}
+
+/* ---------- 2. 画布与氛围光 ---------- */
+html,body{background:var(--mj-canvas)}
+body{
+  color:var(--mj-text);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+/* 三层径向光晕，复刻海报的「深空 + 冷暖对撞」氛围；固定定位不随滚动 */
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(1200px 900px at 12% -18%, rgba(0,64,180,.50) 0%, rgba(0,38,120,.24) 38%, transparent 68%),
+    radial-gradient(900px 800px at 96% 12%, rgba(240,134,42,.16) 0%, rgba(240,134,42,.05) 40%, transparent 70%),
+    radial-gradient(1100px 800px at 8% 108%, rgba(0,54,150,.36) 0%, rgba(0,20,60,.16) 45%, transparent 72%);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.30) 88%,rgba(0,0,0,.62) 100%);
+}
+/* 所有内容抬到光晕之上 */
+.topbar,.tabs,.container,.footer{position:relative;z-index:1}
+
+h1,h2,h3,h4{color:var(--mj-text);letter-spacing:.3px}
+p{color:var(--mj-text-2)}
+.muted,.small.muted,.tiny.muted{color:var(--mj-text-3)}
+a{color:var(--mj-orange-soft)}
+
+/* ---------- 3. 顶栏：品牌 + 身份 ---------- */
+.topbar{
+  background:rgba(4,7,14,.72);
+  backdrop-filter:blur(18px) saturate(1.4);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border-bottom:1px solid var(--mj-line);
+  box-shadow:0 1px 0 rgba(255,255,255,.04),0 18px 40px -28px rgba(0,0,0,.9);
+}
+.topbar-inner{padding:15px 28px;max-width:1360px}
+.title-wrap{gap:14px}
+
+/* 墨迹 logo：白色版原图，深底上直接可用（与海报一致，不加滤镜不做混合） */
+.brand-logo{height:30px;width:auto;display:block;flex:none;
+  filter:drop-shadow(0 0 18px rgba(240,134,42,.20))}
+.brand-logo.sm{height:26px}
+.title-divider{width:1px;height:22px;background:var(--mj-line-2);flex:none}
+h1#siteTitle{font-size:17px;font-weight:700;letter-spacing:.6px;line-height:1.2}
+#siteSubtitle{font-size:11.5px;color:var(--mj-text-3);letter-spacing:2.4px;margin-top:3px;text-transform:uppercase}
+
+/* 右上角：头像 + 姓名 / 角色·部门 + 退出 */
+.top-right{gap:16px}
+.user-box{gap:10px;padding:6px 10px 6px 6px;border-radius:999px;
+  background:var(--mj-surface);border:1px solid var(--mj-line);transition:.18s}
+.user-box:hover{background:var(--mj-surface-2);border-color:var(--mj-line-2)}
+.avatar{width:30px;height:30px;border-radius:50%;font-size:12px;
+  background:linear-gradient(135deg,#1E3A63,#2A4F86);color:#DCE9FF;
+  border:1px solid rgba(255,255,255,.16)}
+.user-meta{gap:2px;line-height:1.2}
+.user-meta strong{font-size:12.5px;font-weight:650;color:var(--mj-text);letter-spacing:.2px}
+.user-sub{font-size:10.5px;color:var(--mj-text-3);letter-spacing:.3px;white-space:nowrap}
+.link-btn{color:var(--mj-text-3);font-size:11.5px;padding:4px 8px;border-radius:999px;transition:.15s}
+.link-btn:hover{color:var(--mj-orange);background:var(--mj-orange-dim)}
+
+/* 视角切换：胶囊 */
+.view-switch{background:var(--mj-surface);border:1px solid var(--mj-line);border-radius:999px;padding:3px;gap:2px}
+.view-switch button{color:var(--mj-text-3);font-size:11.5px;padding:5px 13px;border-radius:999px}
+.view-switch button:hover{color:var(--mj-text)}
+.view-switch button.active{background:var(--mj-orange);color:#1A0E02;font-weight:700;
+  box-shadow:0 2px 12px rgba(240,134,42,.42)}
+
+/* ---------- 4. Tabs ---------- */
+.tabs{background:rgba(4,7,14,.5);border-bottom:1px solid var(--mj-line);
+  max-width:1360px;backdrop-filter:blur(10px)}
+.tab{color:var(--mj-text-3);font-size:13.5px;padding:14px 20px;border-bottom:2px solid transparent;
+  letter-spacing:.4px;transition:.15s}
+.tab:hover{color:var(--mj-text)}
+.tab.active{color:var(--mj-text);border-bottom-color:var(--mj-orange);font-weight:650}
+.tab.admin-only{color:var(--mj-orange-soft)}
+
+/* ---------- 5. 容器与卡片 ---------- */
+.container{max-width:1360px;padding:26px 28px 56px}
+
+.card{
+  background:var(--mj-surface);
+  border:1px solid var(--mj-line);
+  border-radius:var(--radius);
+  box-shadow:none;
+  padding:22px;
+  margin-bottom:16px;
+  backdrop-filter:blur(6px);
+}
+.card-head h3{font-size:15px;font-weight:650;letter-spacing:.3px}
+.card-head{border-bottom:1px solid var(--mj-line);padding-bottom:12px;margin-bottom:14px}
+
+/* 表格：深底细线，数字等宽 */
+.table-scroll{overflow-x:auto;border-radius:10px}
+.table{font-size:12.5px;min-width:660px}
+.table th{
+  background:rgba(255,255,255,.045);color:var(--mj-text-3);
+  font-weight:600;font-size:11.5px;letter-spacing:.8px;text-transform:uppercase;
+  padding:11px 13px;border-bottom:1px solid var(--mj-line-2);white-space:nowrap;
+}
+.table td{padding:11px 13px;border-bottom:1px solid rgba(255,255,255,.06);color:var(--mj-text-2);vertical-align:middle}
+.table tr:last-child td{border-bottom:none}
+.table tr:hover td{background:rgba(255,255,255,.035)}
+.table td strong{color:var(--mj-text);font-weight:650}
+.table td.num{font-variant-numeric:tabular-nums;font-weight:650;color:var(--mj-text)}
+
+/* ---------- 6. 输入与按钮 ---------- */
+.search,.card input,.card select,.card textarea,.login-card input,input[type=text],input[type=password],input[type=number],textarea,select{
+  background:rgba(0,0,0,.30);
+  border:1px solid var(--mj-line-2);
+  color:var(--mj-text);
+  border-radius:9px;
+}
+.search::placeholder,input::placeholder,textarea::placeholder{color:var(--mj-text-4)}
+.search:focus,.card input:focus,.card select:focus,.card textarea:focus,input:focus,select:focus,textarea:focus{
+  border-color:var(--mj-orange);
+  box-shadow:0 0 0 3px rgba(240,134,42,.16);
+  background:rgba(0,0,0,.42);
+}
+label{color:var(--mj-text-3);font-size:11.5px;letter-spacing:.6px;font-weight:600}
+
+.btn{
+  background:var(--mj-surface-2);border:1px solid var(--mj-line-2);color:var(--mj-text);
+  border-radius:9px;font-size:12.5px;font-weight:650;letter-spacing:.3px;transition:.15s;
+}
+.btn:hover{background:var(--mj-raised);border-color:var(--mj-line-2);color:var(--mj-text)}
+.btn.primary{
+  background:linear-gradient(135deg,#F0862A,#E27418);
+  border-color:rgba(240,134,42,.85);color:#1A0E02;
+  box-shadow:0 4px 18px -6px rgba(240,134,42,.6);
+}
+.btn.primary:hover{background:linear-gradient(135deg,#FF9838,#EE7C1E);color:#1A0E02;
+  box-shadow:0 6px 22px -6px rgba(240,134,42,.75)}
+.btn.ghost{background:transparent;border-color:var(--mj-line-2);color:var(--mj-text-2)}
+.btn.ghost:hover{background:var(--mj-surface);color:var(--mj-text)}
+.btn.danger{color:#FF8A80;border-color:rgba(255,107,94,.34);background:transparent}
+.btn.danger:hover{background:rgba(255,107,94,.14);border-color:rgba(255,107,94,.6);color:#FFB3AC}
+.btn:disabled{opacity:.38}
+.btn.ding{background:#1677ff;border-color:#1677ff;color:#fff}
+.btn.ding:hover{background:#0e63d8;border-color:#0e63d8}
+.ding-ico{background:#fff;color:#1677ff}
+
+/* ---------- 7. 标签 / 胶囊 ---------- */
+.tag{
+  background:rgba(91,155,255,.14);color:#9FC6FF;border:1px solid rgba(91,155,255,.30);
+  border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:650;letter-spacing:.3px;
+}
+.tag.gray{background:rgba(255,255,255,.055);color:var(--mj-text-3);border-color:var(--mj-line-2)}
+.tag.gold{background:rgba(242,201,76,.14);color:#F2C94C;border-color:rgba(242,201,76,.34)}
+.tag.green{background:rgba(61,220,151,.14);color:#3DDC97;border-color:rgba(61,220,151,.32)}
+.tag.red{background:rgba(255,107,94,.14);color:#FF8A80;border-color:rgba(255,107,94,.32)}
+.counter{background:var(--mj-orange-dim);color:var(--mj-orange-soft);
+  border:1px solid var(--mj-orange-line);border-radius:999px;font-size:11.5px}
+.score-total{background:var(--mj-orange-dim);border:1px solid var(--mj-orange-line);color:var(--mj-orange-soft)}
+.score-total strong{color:var(--mj-orange)}
+
+/* ---------- 8. 统计卡 ---------- */
+.stat-grid{gap:12px}
+.stat{
+  background:var(--mj-surface);border:1px solid var(--mj-line);border-radius:12px;
+  padding:16px 18px;position:relative;overflow:hidden;
+}
+.stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:linear-gradient(180deg,var(--mj-orange),transparent)}
+.stat span{font-size:11px;color:var(--mj-text-3);letter-spacing:.8px;text-transform:uppercase}
+.stat strong{font-size:26px;color:var(--mj-text);font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.stat small{color:var(--mj-text-3);font-size:11px}
+
+/* ---------- 9. 评审台：作品卡片 ---------- */
+.review-card{
+  background:var(--mj-surface);border:1px solid var(--mj-line);border-radius:14px;
+  box-shadow:none;transition:border-color .18s,background .18s;
+}
+.review-card:hover{border-color:var(--mj-line-2);background:var(--mj-surface-2)}
+.rc-seq{color:rgba(240,134,42,.30);font-weight:800}
+.rc-head{color:var(--mj-text-3);font-size:11px;letter-spacing:.8px;text-transform:uppercase;
+  border-bottom:1px solid var(--mj-line)}
+.rc-total strong{color:var(--mj-orange);font-variant-numeric:tabular-nums}
+.dim-input{background:rgba(0,0,0,.34)!important;border:1px solid var(--mj-line-2)!important;color:var(--mj-text)!important;
+  font-variant-numeric:tabular-nums}
+.dim-input:focus{border-color:var(--mj-orange)!important;box-shadow:0 0 0 3px rgba(240,134,42,.16)!important}
+.dim-input:disabled{opacity:.35}
+.is-quota-locked{opacity:.42}
+/* 三档标准：低透明度等宽排布，扫读时只作参考不抢视线 */
+.rc-band,.scale-item{color:var(--mj-text-3)}
+.scale-item.active,.scale-item.on{color:var(--mj-orange-soft);border-color:var(--mj-orange-line);background:var(--mj-orange-dim)}
+
+/* ---------- 10. 工具条 / 筛选 / 进度 ---------- */
+.board-toolbar{background:var(--mj-surface);border:1px solid var(--mj-line)}
+.tb-title h2{font-size:17px;letter-spacing:.4px}
+.tb-tip{color:var(--mj-text-3);font-size:11.5px}
+.tb-tip strong{color:var(--mj-orange-soft);font-weight:650}
+.ftabs,.subtabs{background:rgba(0,0,0,.26);border:1px solid var(--mj-line);border-radius:999px;padding:3px}
+.ftab,.subtab{color:var(--mj-text-3);font-size:12px;border-radius:999px;padding:6px 14px;transition:.15s;border:none;background:none}
+.ftab:hover,.subtab:hover{color:var(--mj-text)}
+.ftab.active,.subtab.active{background:var(--mj-orange);color:#1A0E02;font-weight:700;
+  box-shadow:0 2px 12px rgba(240,134,42,.38)}
+.qp-track{background:rgba(255,255,255,.10)}
+.qp-track i{background:linear-gradient(90deg,var(--mj-orange),#FFB259)}
+.quota-banner{background:rgba(61,220,151,.10);border:1px solid rgba(61,220,151,.32);color:#8FF0C4;border-radius:12px}
+.locked-banner{background:rgba(255,107,94,.10);border:1px solid rgba(255,107,94,.32);color:#FFB3AC}
+.demo-banner{background:rgba(240,134,42,.10);border-bottom:1px solid var(--mj-orange-line);color:var(--mj-orange-soft)}
+
+/* ---------- 11. 排名 / 进度条 ---------- */
+.rank-badge{background:rgba(255,255,255,.08);color:var(--mj-text-2);border:1px solid var(--mj-line-2);
+  border-radius:8px;font-weight:700}
+.rank-badge.top{background:linear-gradient(135deg,var(--mj-orange),#E27418);color:#1A0E02;border-color:transparent;
+  box-shadow:0 3px 14px -4px rgba(240,134,42,.7)}
+.bar-wrap{background:rgba(255,255,255,.09)}
+.bar{background:linear-gradient(90deg,var(--mj-orange),#FFB259)}
+.row-finalist td{background:rgba(240,134,42,.055)}
+.row-finalist:hover td{background:rgba(240,134,42,.09)}
+
+/* ---------- 12. 评分标准面板 ---------- */
+.rubric-card{background:var(--mj-surface);border:1px solid var(--mj-line)}
+.rubric-head{background:rgba(255,255,255,.035);border-bottom:1px solid var(--mj-line)}
+.rubric-head span{color:var(--mj-orange)}
+.rubric-desc{color:var(--mj-text-3);border-bottom:1px dashed var(--mj-line)}
+.band{border-bottom:1px solid rgba(255,255,255,.06);color:var(--mj-text-3);font-size:12px}
+.band b{color:var(--mj-orange-soft)}
+.kv-list div{border-bottom:1px solid rgba(255,255,255,.06);font-size:12.5px}
+.kv-list b{color:var(--mj-text-3)}
+.kv-list span,.kv-list div>span{color:var(--mj-text-2)}
+.prize-item{background:var(--mj-surface);border:1px solid var(--mj-line)}
+.prize-item strong{color:var(--mj-orange)}
+.prize-item span{color:var(--mj-text-3)}
+.rb-label{color:var(--mj-text-3);letter-spacing:.8px;text-transform:uppercase;font-size:10.5px}
+.linklike{color:var(--mj-orange-soft)}
+.linklike:hover{color:var(--mj-orange)}
+.work-card{background:var(--mj-surface);border:1px solid var(--mj-line)}
+.work-card::before{background:var(--mj-orange)}
+.work-seq{color:rgba(240,134,42,.16)}
+.work-summary{color:var(--mj-text-2)}
+
+/* ---------- 13. 登录页：整屏海报感 ---------- */
+.login-mask{
+  background:
+    radial-gradient(1100px 800px at 50% -10%, rgba(0,64,180,.55) 0%, rgba(0,30,96,.32) 40%, transparent 70%),
+    radial-gradient(800px 700px at 88% 100%, rgba(240,134,42,.18) 0%, transparent 68%),
+    var(--mj-canvas);
+}
+.login-card{
+  background:rgba(255,255,255,.045);
+  border:1px solid var(--mj-line-2);
+  border-radius:18px;
+  box-shadow:0 40px 90px -40px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter:blur(22px) saturate(1.3);
+  padding:34px 32px 28px;
+}
+.login-card::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--mj-orange),transparent);border-radius:18px 18px 0 0}
+.login-brand{align-items:center;gap:10px;padding-bottom:18px;margin-bottom:20px;border-bottom:1px solid var(--mj-line)}
+.login-brand-sep{width:1px;height:16px;background:var(--mj-line-2)}
+.login-brand-txt{font-size:12px;color:var(--mj-text-3);letter-spacing:2px}
+.login-card h2{font-size:21px;letter-spacing:.6px;color:var(--mj-text)}
+.login-card>p.muted{color:var(--mj-text-3);font-size:12.5px;line-height:1.7}
+.login-sep{color:var(--mj-text-4);font-size:11px;letter-spacing:1px}
+.login-sep::before,.login-sep::after{background:var(--mj-line)}
+.login-sep span{background:transparent;padding:0 12px}
+.login-card .btn.block{margin-top:14px}
+.login-card .hint,.login-card .tiny{color:var(--mj-text-4)}
+.err{background:rgba(255,107,94,.10);border:1px solid rgba(255,107,94,.32);color:#FFB3AC;border-radius:10px}
+.err.is-warn{background:rgba(240,134,42,.10);border-color:var(--mj-orange-line);color:var(--mj-orange-soft)}
+
+/* ---------- 14. 引导卡 ---------- */
+.welcome{background:rgba(4,7,14,.72);backdrop-filter:blur(6px)}
+.welcome-card{
+  background:rgba(12,18,30,.92);
+  border:1px solid var(--mj-line-2);
+  border-top:2px solid var(--mj-orange);
+  border-radius:16px;
+  box-shadow:0 40px 90px -36px rgba(0,0,0,.92);
+  backdrop-filter:blur(20px);
+}
+.welcome-card h3{color:var(--mj-text);font-size:17px}
+.welcome-card p{color:var(--mj-text-2);font-size:13px;line-height:1.85}
+.welcome-card p strong{color:var(--mj-orange-soft)}
+.welcome-badge.wb-committee{background:rgba(61,220,151,.14);color:#3DDC97;border:1px solid rgba(61,220,151,.36)}
+.welcome-badge.wb-voter{background:rgba(91,155,255,.14);color:#9FC6FF;border:1px solid rgba(91,155,255,.34)}
+.welcome-progress{background:rgba(255,255,255,.10)}
+.welcome-progress i{background:linear-gradient(90deg,var(--mj-orange),#FFB259)}
+.welcome-count{color:var(--mj-text-3)}
+.welcome-x{color:var(--mj-text-3)}
+
+/* ---------- 15. 弹窗 / 预览 / Toast ---------- */
+.modal,.preview{background:rgba(4,7,14,.78);backdrop-filter:blur(8px)}
+.modal-card,.preview-card{
+  background:rgba(12,18,30,.94);border:1px solid var(--mj-line-2);border-radius:16px;
+  box-shadow:0 40px 90px -36px rgba(0,0,0,.92);
+}
+.modal-head,.preview-head{border-bottom:1px solid var(--mj-line)}
+.pv-body,.pv-foot{border-color:var(--mj-line)}
+.icon-btn{color:var(--mj-text-3)}
+.icon-btn:hover{color:var(--mj-orange);background:var(--mj-orange-dim)}
+.toast{background:rgba(20,28,44,.96);border:1px solid var(--mj-line-2);color:var(--mj-text);
+  border-radius:11px;box-shadow:0 20px 50px -20px rgba(0,0,0,.9)}
+.toast.ok{background:rgba(13,80,58,.96);border-color:rgba(61,220,151,.4)}
+.toast.bad{background:rgba(120,32,26,.96);border-color:rgba(255,107,94,.42)}
+
+/* ---------- 16. 人员目录 / 其他细节 ---------- */
+.roster-input{background:rgba(0,0,0,.32);border:1px solid var(--mj-line-2);color:var(--mj-text);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.roster-input:focus{border-color:var(--mj-orange);background:rgba(0,0,0,.44)}
+.roster-stat{color:var(--mj-text-2)}
+.roster-stat strong{color:var(--mj-orange)}
+.roster-missing{background:rgba(240,134,42,.09);border:1px solid var(--mj-orange-line);color:var(--mj-orange-soft)}
+.chk{color:var(--mj-text-2);font-size:12px}
+.chk input{accent-color:var(--mj-orange)}
+code{background:rgba(255,255,255,.07);border:1px solid var(--mj-line);border-radius:5px;
+  padding:1px 6px;font-size:11.5px;color:var(--mj-orange-soft)}
+.footer{
+  text-align:center;color:var(--mj-text-4);font-size:11px;letter-spacing:2px;
+  padding:26px 20px 34px;border-top:1px solid rgba(255,255,255,.05);
+}
+.admin-head h2{font-size:20px}
+.admin-head p{color:var(--mj-text-3);font-size:12px}
+.scroll-hint{background:rgba(240,134,42,.10);border:1px solid var(--mj-orange-line);color:var(--mj-orange-soft)}
+.board-details{background:var(--mj-surface)}
+.dim-max,.dim-range{color:var(--mj-text-4)}
+.wl-row a,.work-link{color:var(--mj-blue)}
+.muted-link{color:var(--mj-text-4)}
+
+/* ---------- 17. 无障碍与滚动条 ---------- */
+::selection{background:rgba(240,134,42,.32);color:#fff}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.03)}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:6px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(240,134,42,.5);background-clip:padding-box}
+:focus-visible{outline:2px solid var(--mj-orange);outline-offset:2px}
+
+/* ---------- 18. 响应式 ---------- */
+@media (max-width:900px){
+  .topbar-inner{padding:12px 16px}
+  .container{padding:18px 16px 40px}
+  .brand-logo{height:24px}.brand-logo.sm{height:22px}
+  h1#siteTitle{font-size:15px}
+  #siteSubtitle{display:none}
+  .user-box{padding:4px 8px 4px 4px}
+  .stat strong{font-size:22px}
+}
+
+/* ============================================================
+   19. 深底适配修正（var(--navy) 已变为近黑，不能再用作前景色）
+   ------------------------------------------------------------
+   注意：.cf-doc 是「作品材料代理渲染」区域，实际是外部文档的
+   白底内容，那里必须保持深色文字，不要覆盖。
+   ============================================================ */
+
+/* rc-head 原本是浅灰白底，深底上会突兀 */
+.rc-head{
+  background:rgba(255,255,255,.045);
+  color:var(--mj-text-3);
+  border-bottom:1px solid var(--mj-line);
+}
+/* 各层分隔线统一 */
+.rc-row{border-bottom:1px solid rgba(255,255,255,.055)}
+.rc-field{border-bottom:1px dashed rgba(255,255,255,.07)}
+.rc-work{border-right:1px solid var(--mj-line)}
+.rc-summary{border-left:1px solid var(--mj-line)}
+
+/* 前景色修正：原来是 var(--navy) 的文字，在深底上不可见 */
+.rc-dim{color:var(--mj-text);font-weight:650}
+.board-details h4{color:var(--mj-text)}
+.prize-item strong{color:var(--mj-orange)}
+.pv-title strong{color:var(--mj-text)}
+.rc-value{color:var(--mj-text-2)}
+.rc-value em{color:var(--mj-text-4)}
+.rc-field>span{color:var(--mj-text-4)}
+.rc-total span{color:var(--mj-text-3)}
+.rc-total-label{color:var(--mj-text-3)}
+
+/* 徽章类：navy 底 → 半透明橙 */
+.rb-label,.pv-badge{
+  background:rgba(240,134,42,.16);
+  color:var(--mj-orange-soft);
+  border:1px solid var(--mj-orange-line);
+  border-radius:999px;
+}
+
+/* 预览窗口整体：白底 → 深色主题适配 */
+.preview-card{
+  background:var(--mj-bg);
+  box-shadow:0 24px 60px rgba(0,0,0,.6);
+}
+.preview-head{
+  background:rgba(255,255,255,.045);
+  border-bottom:1px solid var(--mj-line);
+}
+.pv-body{background:rgba(0,0,0,.24)}
+.pv-foot{
+  background:rgba(255,255,255,.03);
+  border-top:1px solid var(--mj-line);
+}
+
+/* 预览窗口文件列表：原白底改为半透明深底,确保文字可见 */
+.pv-file{
+  background:rgba(255,255,255,.08);
+  border:1px solid var(--mj-line);
+}
+.pv-file:hover{
+  background:rgba(240,134,42,.12);
+  border-color:var(--mj-orange-line);
+}
+.pv-fn{color:var(--mj-text)}
+.pv-fs,.pv-sec-t{color:var(--mj-text-3)}
+
+/* CF文档区域保持白底深字（这是外部文档内容，不能改色） */
+.cf-doc{
+  background:#fff !important;
+  color:#2c3a4f !important;
+}
+.cf-doc h1,.cf-doc h2,.cf-doc h3,.cf-doc h4{
+  color:#0b1b34 !important;
+}
+.cf-doc th{
+  color:#0b1b34 !important;
+}
+
+/* 作品链接主按钮：浅蓝底 → 橙调 */
+.work-link.wl-main{
+  background:rgba(240,134,42,.12);
+  border:1px solid var(--mj-orange-line);
+  color:var(--mj-orange-soft);
+}
+.work-link.wl-main:hover{
+  background:rgba(240,134,42,.20);
+  border-color:var(--mj-orange);
+  color:var(--mj-orange);
+  text-decoration:none;
+}
+.work-link{color:var(--mj-blue)}
+.work-link.muted-link{color:var(--mj-text-4)}
+.rc-note{background:rgba(240,134,42,.10);border:1px solid var(--mj-orange-line);color:var(--mj-orange-soft)}
+.pv-note{background:rgba(240,134,42,.10);border:1px solid var(--mj-orange-line);color:var(--mj-orange-soft)}
+
+/* 档位命中高亮 */
+.rc-band.on{background:rgba(240,134,42,.14);border-color:var(--mj-orange-line)}
+.rc-band.on i{color:var(--mj-orange-soft)}
+.rc-band b{color:var(--mj-orange-soft)}
+.rc-band i{color:var(--mj-text-3)}
+
+/* 表格内残留白底 */
+.rubric-table th{background:rgba(255,255,255,.045);color:var(--mj-text-3)}
+.rubric-table td{color:var(--mj-text-2)}
+.rubric-table td strong{color:var(--mj-text)}
+.rubric-table td b{color:var(--mj-orange-soft)}
+
+/* 二维码卡片：保持白底（微信/钉钉扫码需要足够对比） */
+.qr-box{background:#fff;border-color:rgba(255,255,255,.14)}
+.vote-item{background:var(--mj-surface);border-color:var(--mj-line)}
+
+/* 分页/小控件 */
+.pv-foot,.pv-body{border-color:var(--mj-line)}
+.ppt-idx{color:var(--mj-text-3)}
+.ppt-slide{background:#0B1220}
+.scroll-hint-close{color:var(--mj-orange-soft)}
+
+/* ---------------- 姓名快捷登录：深色主题适配（深底浅字，禁止白底白字） ---------------- */
+.quick-block label{color:var(--mj-text-3)}
+.quick-block input{background:rgba(255,255,255,.06);border:1px solid var(--mj-line);color:var(--mj-text)}
+.quick-block input::placeholder{color:rgba(255,255,255,.34)}
+.quick-cand{background:rgba(255,255,255,.06);border:1px solid var(--mj-line);color:var(--mj-text)}
+.quick-cand:hover{background:rgba(240,134,42,.14);border-color:var(--mj-orange-line)}
+.quick-cand strong{color:var(--mj-text)}
+.quick-cand span{color:var(--mj-text-3)}
+.quick-cand em{color:rgba(255,255,255,.32)}
+.quick-msg{color:var(--mj-text-3)}
+
+/* 深色主题：登录卡是深底，logo 用原图（白 mo + 橙 ji）直接显示，撤掉白底场景的反色 */
+.login-brand .brand-logo{filter:drop-shadow(0 0 18px rgba(240,134,42,.20))}
+
+/* ---------------- 登录页可读性：提示语不要调到「有字但看不清」 ----------------
+   之前副标题用 --mj-text-3 (.46) 在深底上过淡，实际观感接近没有提示。 */
+.login-card>p.muted{color:rgba(255,255,255,.74)}
+.login-card .hint,.login-card .tiny{color:rgba(255,255,255,.62)}
+.login-card label{color:rgba(255,255,255,.62)}
+.login-tip{background:rgba(46,159,255,.10);border:1px solid rgba(46,159,255,.28);color:rgba(255,255,255,.80)}
+.login-tip b{color:#fff}
+.login-tip-ico{background:rgba(240,134,42,.92);color:#1a0d00}
+/* 错误提示：深底上改成浅红字 + 深红底，避免「浅红底 + 白字」看不清 */
+#loginErr.err{background:rgba(192,57,43,.16);border-color:rgba(255,120,105,.42);color:#FFB4AC}
+#loginErr.err.is-warn{background:rgba(210,150,20,.16);border-color:rgba(240,190,90,.42);color:#FFD79A}
+
+/* 深色主题：用与 style.css 同等特异性的选择器覆盖，否则 .tiny.muted（0,3,0）
+   会压过 .login-card .tiny（0,2,0），深底上出现深灰字（对比度 3.2，几乎看不见）。 */
+.login-card>p.muted,.login-card .tiny.muted,.login-card .hint{color:rgba(255,255,255,.62)}
+
+/* 应急登录面板：深色主题下改成琥珀色深底，避免白底刺眼 */
+.emg-block{background:rgba(201,151,28,.10);border:1px solid rgba(240,190,90,.30)}
+.emg-head{color:#FFD79A}
+.emg-head span{color:rgba(255,215,154,.62)}
+.emg-block label{color:rgba(255,255,255,.62)}
+.emg-block input{background:rgba(255,255,255,.07);border:1px solid var(--mj-line);color:var(--mj-text)}
+.emg-block input::placeholder{color:rgba(255,255,255,.32)}
+.emg-block input:focus{border-color:var(--mj-orange-line);box-shadow:0 0 0 3px rgba(240,134,42,.16)}
