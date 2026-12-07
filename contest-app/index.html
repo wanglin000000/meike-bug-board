@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#04070E">
+<title>墨迹天气 · AI 应用创新大赛</title>
+<link rel="stylesheet" href="style.css">
+<link id="themeLink" rel="stylesheet" href="theme-poster.css">
+<script src="vendor/qrcode.js"></script>
+</head>
+<body>
+
+<!-- 登录 -->
+<div id="loginMask" class="login-mask hidden">
+  <div class="login-card">
+    <div class="login-brand"><img class="brand-logo" src="assets/logo-moji.png" alt="墨迹天气"><span class="login-brand-sep"></span><span class="login-brand-txt">AI 应用创新大赛</span></div>
+    <h2 id="loginTitle">域账号登录</h2>
+    <p id="loginSub" class="muted">请使用公司 AD 域账号登录，账号密码由域控统一校验。</p>
+
+    <!-- 钉钉单点登录：群里点链接的人走这条路，不用输密码 -->
+    <button id="dingSsoBtn" class="btn ding block hidden">
+      <span class="ding-ico">D</span>用钉钉登录（推荐）
+    </button>
+    <div id="loginSep" class="login-sep hidden"><span>或使用域账号密码</span></div>
+
+    <!-- 姓名快捷登录：群里点通用链接的人，选一次自己姓名即可进入，无需密码 -->
+    <div id="quickBlock" class="quick-block hidden">
+      <label for="quickName">你是哪位？</label>
+      <input id="quickName" type="text" placeholder="输入你的姓名，如：王林" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <div id="quickCands" class="quick-cands hidden"></div>
+      <div id="quickMsg" class="tiny quick-msg hidden"></div>
+    </div>
+    <div id="loginSepQuick" class="login-sep hidden"><span>或使用域账号密码</span></div>
+
+    <!-- 姓名免密为主：域账号密码表单默认收起，点此展开（备用） -->
+    <button id="adToggle" class="btn ghost block hidden">改为域账号密码登录（备用）</button>
+
+    <div id="adFormBlock">
+      <label>域账号</label>
+      <input id="loginName" type="text" placeholder="如：lin.wang 或 lin.wang@moji.com" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <label>密码</label>
+      <input id="loginPass" type="password" placeholder="请输入域账号密码" autocomplete="current-password">
+    </div>
+
+    <div id="loginErr" class="err hidden"></div>
+
+    <button id="loginBtn" class="btn primary block">登录</button>
+    <div class="login-sep hidden"><span>或</span></div>
+    <button id="dingBtn" class="btn ghost block hidden">使用钉钉扫码登录（PC）</button>
+
+    <!-- 应急登录：仅在「域控不可达」后出现，供管理员在非公司网络兜底进入。
+         放在主登录按钮之后 —— 避免它把「登录」按钮挤到下方导致误点。 -->
+    <div id="emgBlock" class="emg-block hidden">
+      <div class="emg-head">应急登录<span>域控不可达时可用 · 仅限管理员</span></div>
+      <label>应急账号</label>
+      <input id="emgName" type="text" placeholder="admin" autocomplete="off" spellcheck="false">
+      <label>应急密码</label>
+      <input id="emgPass" type="password" placeholder="请输入应急密码" autocomplete="off">
+      <button id="emgBtn" class="btn ghost block">用应急账号登录</button>
+    </div>
+
+    <p id="loginHint" class="tiny muted">仅校验通过的域账号可进入；未授权人员请联系管理员分配权限。</p>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="title-wrap">
+      <img class="brand-logo sm" src="assets/logo-moji.png" alt="墨迹天气">
+      <span class="title-divider"></span>
+      <div>
+        <h1 id="siteTitle">AI 应用创新大赛</h1>
+        <div id="siteSubtitle" class="sub">作品展示 · 评分</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <div id="viewSwitch" class="view-switch hidden" title="同一账号可在管理员视角与投票人视角之间切换">
+        <button type="button" data-view="admin" class="active">管理员</button>
+        <button type="button" data-view="voter">投票人</button>
+      </div>
+      <div id="userBox" class="user-box hidden">
+        <div id="userAvatar" class="avatar"></div>
+        <div class="user-meta">
+          <strong id="userName"></strong>
+          <span id="userDept" class="user-sub"></span>
+        </div>
+        <button id="themeToggle" class="link-btn" title="切换主题">🎨</button>
+        <button id="logoutBtn" class="link-btn" title="退出登录">退出</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav id="tabs" class="tabs hidden">
+  <button class="tab active" data-tab="board">作品评审台</button>
+  <button class="tab admin-only hidden" data-tab="admin">管理后台</button>
+</nav>
+
+<main id="main" class="container hidden">
+
+  <!-- 作品评审台：材料链接 / 评分标准 / 打分 三合一，每个作品一行 -->
+  <section id="tab-board" class="tab-panel">
+    <div id="lockedBanner" class="locked-banner hidden"></div>
+
+    <div class="board-toolbar card">
+      <div class="tb-top">
+        <div class="tb-title">
+          <h2>参赛作品评审台</h2>
+          <span id="boardTip" class="tb-tip">请为<strong>全部作品</strong>打分，你的每一份评分都会计入成绩</span>
+        </div>
+        <div class="tb-actions">
+          <input id="boardSearch" class="search" type="search" placeholder="搜索作品 / 提报人">
+          <span id="boardVoteCounter" class="counter"></span>
+          <span id="boardScoreRole" class="tag"></span>
+        </div>
+      </div>
+      <div class="tb-bottom">
+        <div class="ftabs" id="filterTabs">
+          <button class="ftab active" data-ftab="all">全部作品</button>
+          <button class="ftab" data-ftab="todo">未打分</button>
+          <button class="ftab" data-ftab="done">已打分</button>
+        </div>
+        <div class="tb-rubric">
+          <span class="rb-label">评分标准</span>
+          <span id="rubricSummary"></span>
+          <button id="rubricToggle" class="linklike">查看完整标准 ↓</button>
+        </div>
+        <div class="quota-progress"><div class="qp-track"><i id="qpFill"></i></div><span id="qpText"></span></div>
+      </div>
+    </div>
+    <div id="rubricFull" class="card rubric-panel hidden"></div>
+    <div id="quotaBanner" class="quota-banner hidden"></div>
+
+    <div id="boardBody" class="review-list"></div>
+    <div id="scrollHint" class="scroll-hint hidden"></div>
+    <div id="boardEmptyFilter" class="card muted hidden">该筛选下暂无作品。</div>
+    <div class="hint">每张卡片左侧是作品与材料，中间按「评分标准 / 实际得分」逐行对照；填入分数不得超过该维度满分，合计自动计算，点「保存评分」提交。</div>
+    <div id="boardEmpty" class="card muted hidden">暂无作品。管理员可在「管理后台 → 作品与材料」导入正式提报清单与作品链接。</div>
+
+    <div class="card board-details">
+      <div class="board-details-head">
+        <h3>评审规则</h3>
+      </div>
+      <div id="rulesBox" class="kv-list"></div>
+    </div>
+  </section>
+
+  <!-- 管理后台 -->
+  <section id="tab-admin" class="tab-panel hidden">
+    <div class="admin-head">
+      <div><h2>管理后台</h2><p class="muted">仅总管理员及被授权人员可见；所有管理接口均做服务端鉴权。</p></div>
+      <span id="adminBadge" class="tag"></span>
+    </div>
+    <div id="statCards" class="stat-grid"></div>
+    <div class="subtabs" id="adminSubtabs">
+      <button class="subtab active" data-sub="progress">投票进度</button>
+      <button class="subtab" data-sub="ranking">票数与排名</button>
+      <button class="subtab" data-sub="people">人员与授权</button>
+      <button class="subtab" data-sub="roster">人员目录匹配</button>
+      <button class="subtab" data-sub="share">链接与二维码</button>
+      <button class="subtab" data-sub="worksadmin">作品与材料</button>
+      <button class="subtab owner-only" data-sub="settings">系统配置</button>
+    </div>
+
+    <div id="admin-progress" class="subpanel"></div>
+    <div id="admin-ranking" class="subpanel hidden"></div>
+    <div id="admin-people" class="subpanel hidden"></div>
+
+    <!-- 人员目录：把导出的「姓名 + 邮箱」清单贴进来，自动匹配到系统用户 -->
+    <div id="admin-roster" class="subpanel hidden">
+      <div class="card">
+        <div class="card-head">
+          <h3>人员目录匹配</h3>
+          <div class="toolbar">
+            <span class="tag gray">姓名 + 邮箱</span>
+            <button class="btn mini" id="rosterDownload">导出匹配结果</button>
+            <button class="btn mini danger" id="rosterClear">清空目录</button>
+          </div>
+        </div>
+        <p class="muted small roster-tip">
+          把导出的名单（两列：<strong>姓名、邮箱</strong>，从 Excel 直接复制也行）粘到下面。
+          系统会按「邮箱 → 邮箱前缀=域账号 → 姓名」自动匹配，匹配上的人会补全邮箱等信息。
+          <strong>已有内容不会被覆盖</strong>，只填空缺字段。
+        </p>
+        <textarea id="rosterText" class="roster-input" rows="7"
+          placeholder="姓名,邮箱（从 Excel 直接复制两列即可）&#10;张三,zhangsan@example.com&#10;李四,lisi@example.com"></textarea>
+        <div class="toolbar roster-actions">
+          <label class="chk"><input type="checkbox" id="rosterFill" checked>补全邮箱 / 工号 / 域账号</label>
+          <label class="chk"><input type="checkbox" id="rosterDept">用清单部门覆盖已有部门</label>
+          <label class="chk"><input type="checkbox" id="rosterCreate">把清单里还没有的人预建为投票人</label>
+          <label class="btn mini" for="rosterFile" style="cursor:pointer">选择 .json 文件</label>
+          <input type="file" id="rosterFile" accept=".json,application/json" style="display:none">
+          <button class="btn primary" id="rosterImport">导入并匹配</button>
+        </div>
+        <p class="tiny muted" style="margin-top:8px">
+          直接上传 Excel 需要先转换一次：<code>python3 tools/prepare_roster.py 清单.xlsx -o data/roster.json</code>
+          ，然后在下面点「导入并匹配」即可（转换只做一次，运行时不依赖 Python）。
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>匹配结果</h3></div>
+        <div id="rosterResult"><p class="muted small">还没有导入人员清单。</p></div>
+      </div>
+    </div>
+    <div id="admin-share" class="subpanel hidden"></div>
+    <div id="admin-worksadmin" class="subpanel hidden"></div>
+    <div id="admin-settings" class="subpanel hidden"></div>
+  </section>
+</main>
+
+<!-- 作品材料预览（文档 / 视频 / 内网页面） -->
+<div id="preview" class="preview hidden">
+  <div class="preview-card">
+    <div class="preview-head">
+      <div class="pv-title"><span id="pvBadge" class="pv-badge"></span><strong id="pvTitle">作品材料</strong></div>
+      <div class="pv-actions">
+        <a id="pvOpen" class="btn mini" target="_blank" rel="noopener">原链接 ↗</a>
+        <button id="pvClose" class="icon-btn" title="关闭">×</button>
+      </div>
+    </div>
+    <div id="pvNote" class="pv-note hidden"></div>
+    <div id="pvBody" class="pv-body"></div>
+    <div id="pvFoot" class="pv-foot"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<!-- 首次进入的引导卡：按身份（委员 / 普通员工）给出不同的邀约语气 -->
+<div id="welcome" class="welcome hidden">
+  <div class="welcome-card">
+    <button id="welcomeClose" class="icon-btn welcome-x" title="稍后再说">×</button>
+    <div class="welcome-badge" id="welcomeBadge"></div>
+    <h3 id="welcomeTitle"></h3>
+    <p id="welcomeBody"></p>
+    <div class="welcome-progress"><i id="welcomeFill"></i></div>
+    <span id="welcomeCount" class="welcome-count"></span>
+    <div class="welcome-actions">
+      <button id="welcomeLater" class="btn ghost mini">稍后再评</button>
+      <button id="welcomeStart" class="btn primary">开始评审</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head"><h3 id="modalTitle"></h3><button id="modalClose" class="icon-btn">×</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<footer class="footer">墨迹天气 · AI 应用创新大赛组委会</footer>
+
+<script src="shim.js"></script>
+<script src="app.js"></script>
+<script src="export-bar.js"></script>
+</body>
+</html>
