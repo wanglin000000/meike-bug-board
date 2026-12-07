@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 创新大赛 · 评分汇总</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:#f4f6fa;color:#16233b;font-size:14px;line-height:1.6;padding:24px 18px 60px}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:22px;font-weight:750;letter-spacing:.3px}
+h1 small{display:block;font-size:13px;font-weight:400;color:#6b7a93;margin-top:6px}
+.card{background:#fff;border:1px solid #e2e8f2;border-radius:14px;padding:20px;margin-bottom:16px;
+  box-shadow:0 1px 2px rgba(11,27,52,.04),0 8px 22px rgba(11,27,52,.05)}
+.card h2{font-size:15px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h2 .n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;
+  background:#1c64f2;color:#fff;font-size:12px;font-weight:800}
+textarea{width:100%;height:150px;padding:12px;border:1px solid #dbe4f3;border-radius:10px;background:#f7f9fc;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.65;resize:vertical;color:#16233b}
+textarea:focus{outline:none;border-color:#1c64f2;box-shadow:0 0 0 3px rgba(28,100,242,.12)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+button,.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:10px;border:1px solid #dbe4f3;
+  background:#f4f7fd;color:#1c64f2;font-size:13.5px;font-weight:650;cursor:pointer;text-decoration:none;font-family:inherit}
+button.primary{background:#1c64f2;border-color:#1c64f2;color:#fff}
+button.primary:hover{background:#1553ce}
+button:hover{filter:brightness(.97)}
+.hint{font-size:12.5px;color:#6b7a93;margin-top:8px;line-height:1.7}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat .s{background:#fff;border:1px solid #e2e8f2;border-radius:12px;padding:14px 16px}
+.stat .s .k{font-size:12px;color:#6b7a93;margin-bottom:4px}
+.stat .s .v{font-size:22px;font-weight:750;color:#1c64f2;font-variant-numeric:tabular-nums}
+.stat .s .v small{font-size:12px;color:#6b7a93;font-weight:400;margin-left:3px}
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid #e2e8f2}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:820px}
+th{background:#f4f7fd;color:#42506a;font-weight:700;font-size:12.5px;text-align:left;padding:11px 12px;
+  border-bottom:1px solid #e2e8f2;white-space:nowrap;position:sticky;top:0}
+td{padding:10px 12px;border-bottom:1px solid #eef2f8;vertical-align:middle}
+tbody tr:hover{background:#fafcff}
+tbody tr:last-child td{border-bottom:none}
+.rank{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;
+  background:#eef3fb;color:#42506a;font-weight:800;font-size:12.5px;font-variant-numeric:tabular-nums}
+.rank.top1{background:#fff4e0;color:#b26a00}
+.rank.top2{background:#eef1f6;color:#42506a}
+.rank.top3{background:#fdf0e8;color:#a3541f}
+.num{font-variant-numeric:tabular-nums;font-weight:650}
+.muted{color:#6b7a93}
+.tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;background:#eef3fb;color:#1c64f2;font-weight:650}
+.badge{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;background:#f0f4fa;color:#5b6b86}
+.empty{text-align:center;padding:36px 16px;color:#6b7a93;font-size:13.5px}
+.warn{background:#fff8e8;border:1px solid #f2d6a2;color:#7a5200;padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.7;margin-bottom:14px}
+.err{background:#fdf0ee;border:1px solid #f6d6d1;color:#b3261e;padding:12px 14px;border-radius:10px;font-size:13px;margin-bottom:14px}
+.ok{background:#eefaf3;border:1px solid #bfe8d5;color:#0f6b4c;padding:12px 14px;border-radius:10px;font-size:13px;margin-bottom:14px}
+.hidden{display:none !important}
+.foot{text-align:center;font-size:12px;color:#8c99ad;margin-top:26px}
+@media(max-width:640px){body{padding:16px 12px 50px}h1{font-size:19px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <h1>AI 创新大赛 · 评分汇总
+      <small>把大家发来的「提交码」整段粘进来，自动算排名 · 委员 50% ＋ 全员 50%</small>
+    </h1>
+    <a class="btn" href="index.html">← 回到评分页</a>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">1</span>粘贴提交码</h2>
+    <textarea id="codes" placeholder="把每个人发来的提交码一行一条粘到这里，例如：
+AI1|li.jin|金犁|v|21,18,11,8,12;22,20,14,9,13;..."></textarea>
+    <div class="row">
+      <button class="primary" id="btnCalc">开始汇总算分</button>
+      <button id="btnClear">清空</button>
+      <button id="btnSample">填入示例（自测用）</button>
+      <span class="hint" id="parseInfo" style="margin:0"></span>
+    </div>
+    <p class="hint">提示：一个人重复提交会以最后一次为准；提交码里不含邮箱等个人信息。</p>
+  </div>
+
+  <div id="msg"></div>
+
+  <div id="stats" class="stat hidden"></div>
+
+  <div class="card hidden" id="resultCard">
+    <h2><span class="n">2</span>排名结果</h2>
+    <div class="row" style="margin:0 0 12px">
+      <button id="btnCsv">导出 CSV（Excel 可打开）</button>
+      <button id="btnCopyTable">复制表格</button>
+    </div>
+    <div class="tbl-wrap"><table id="tbl"></table></div>
+    <p class="hint" id="basisNote"></p>
+  </div>
+
+  <div class="card hidden" id="missingCard">
+    <h2><span class="n">3</span>还没提交的人</h2>
+    <div id="missingBox" class="hint"></div>
+  </div>
+
+  <div class="foot">墨迹天气 · AI 应用创新大赛组委会 · 静态汇总页（无需服务器）</div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var DATA=null, ROWS=null, SUBMITTERS=null;
+
+  function $(s){return document.querySelector(s);}
+
+  function loadData(){
+    if(DATA) return Promise.resolve(DATA);
+    return fetch('data.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(d){DATA=d;return d;});
+  }
+
+  /* ---------- 解析提交码 ---------- */
+  function parseCodes(text){
+    var lines=text.split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);
+    var results=[], errors=[];
+    lines.forEach(function(line,i){
+      var parts=line.split('|');
+      if(parts.length<5 || parts[0]!=='AI1'){ errors.push('第 '+(i+1)+' 行格式不对，已跳过'); return; }
+      var userId=parts[1], userName=parts[2], roleCode=parts[3];
+      var segs=parts.slice(4).join('|').split(';');
+      var scores={};
+      segs.forEach(function(seg,idx){
+        if(!seg || seg==='-') return;
+        var nums=seg.split(',').map(function(x){return x==='-'?null:Number(x);});
+        if(nums.every(function(n){return n===null||isNaN(n);})) return;
+        scores[idx]=nums;
+      });
+      results.push({userId:userId,userName:userName,role:roleCode,scores:scores});
+    });
+    // 同一人重复提交，以最后一次为准
+    var map={};
+    results.forEach(function(r){ map[r.userId]=r; });
+    return {people:Object.keys(map).map(function(k){return map[k];}), errors:errors, total:lines.length};
+  }
+
+  /* ---------- 双池加权排名（与线上服务端口径一致） ---------- */
+  function calcRanking(people){
+    var SC=DATA.scoring||{};
+    var pw=SC.publicWeight==null?0.5:SC.publicWeight;
+    var cw=SC.committeeWeight==null?0.5:SC.committeeWeight;
+    var minN=SC.minSamples||1;
+    var strict=(SC.poolRule||'strict')!=='dual';
+
+    var rows=DATA.works.map(function(w,seq){
+      var cm=[],pb=[];
+      people.forEach(function(p){
+        var dims=p.scores[seq];
+        if(!dims) return;
+        var total=0, ok=true;
+        DATA.rubric.forEach(function(r,ri){
+          var v=dims[ri];
+          if(v===null||v===undefined||isNaN(v)){ ok=false; return; }
+          total+=Number(v);
+        });
+        if(!ok) return;
+        var isCommittee=(p.role==='c'||p.role==='o');
+        if(strict){
+          if(isCommittee) cm.push(total); else pb.push(total);
+        } else {
+          cm.push(total); pb.push(total);
+        }
+      });
+      var cmAvg=cm.length?avg(cm):null;
+      var pbAvg=pb.length?avg(pb):null;
+      var combined=null,basis='';
+      var cmOk=cmAvg!=null&&cm.length>=minN;
+      var pbOk=pbAvg!=null&&pb.length>=minN;
+      if(cmOk&&pbOk){combined=cmAvg*cw+pbAvg*pw;basis='双池加权';}
+      else if(cmOk){combined=cmAvg;basis='仅委员池';}
+      else if(pbOk){combined=pbAvg;basis='仅全员池';}
+      return {
+        seq:seq+1, id:w.id, name:w.name, team:w.team||'', submitter:w.submitter||'', dept:w.dept||'',
+        votes:cm.length+pb.length, scoreCount:cm.length+pb.length,
+        committeeCount:cm.length, publicCount:pb.length,
+        committeeAvg:cmAvg, publicAvg:pbAvg,
+        combinedScore:combined, basis:basis
+      };
+    });
+    rows.sort(function(a,b){
+      var av=a.combinedScore==null?-1:a.combinedScore, bv=b.combinedScore==null?-1:b.combinedScore;
+      return bv-av || b.votes-a.votes || a.seq-b.seq;
+    });
+    rows.forEach(function(r,i){r.rank=i+1;});
+    var cut=DATA.site.finalistCount||8;
+    rows.forEach(function(r){ r.isFinalist = r.combinedScore!=null && r.rank<=cut; });
+    return rows;
+  }
+  function avg(a){return a.reduce(function(s,x){return s+x;},0)/a.length;}
+
+  function fmt(v,d){ if(v==null) return '—'; return Number(v).toFixed(d==null?2:d); }
+
+  /* ---------- 渲染 ---------- */
+  function render(people){
+    ROWS=calcRanking(people);
+    SUBMITTERS=people;
+
+    var totalPeople=DATA.users.length;
+    var committeeTotal=DATA.users.filter(function(u){return u.role==='committee'||u.role==='owner';}).length;
+    var submittedCommittees=people.filter(function(p){return p.role==='c'||p.role==='o';}).length;
+    var totalScores=people.reduce(function(s,p){return s+Object.keys(p.scores).length;},0);
+
+    $('#stats').innerHTML=
+      statCard('已提交人数', people.length+' <small>/ '+totalPeople+'</small>')+
+      statCard('委员已交', submittedCommittees+' <small>/ '+committeeTotal+'</small>')+
+      statCard('评分条数', totalScores)+
+      statCard('参评作品', ROWS.filter(function(r){return r.combinedScore!=null;}).length+' <small>/ '+ROWS.length+'</small>');
+    $('#stats').classList.remove('hidden');
+
+    var thead='<thead><tr><th>排名</th><th>作品</th><th>提报人</th>'+
+      '<th>委员均分</th><th>全员均分</th><th>综合得分</th><th>样本</th><th>说明</th></tr></thead>';
+    var tbody='<tbody>'+ROWS.map(function(r){
+      var rc='rank';
+      if(r.rank===1)rc+=' top1'; else if(r.rank===2)rc+=' top2'; else if(r.rank===3)rc+=' top3';
+      var sample=(r.committeeCount?('委'+r.committeeCount):'')+(r.publicCount?((r.committeeCount?' · ':'')+'全'+r.publicCount):'');
+      return '<tr>'+
+        '<td><span class="'+rc+'">'+r.rank+'</span></td>'+
+        '<td><strong>'+(r.seq)+'. '+esc(r.name)+'</strong>'+(r.isFinalist?' <span class="tag">入围</span>':'')+'</td>'+
+        '<td>'+esc(r.submitter||'—')+(r.dept?'<div class="muted" style="font-size:12px">'+esc(r.dept)+'</div>':'')+'</td>'+
+        '<td class="num">'+fmt(r.committeeAvg)+'</td>'+
+        '<td class="num">'+fmt(r.publicAvg)+'</td>'+
+        '<td class="num" style="color:#1c64f2;font-size:14.5px">'+fmt(r.combinedScore)+'</td>'+
+        '<td><span class="badge">'+(sample||'—')+'</span></td>'+
+        '<td class="muted" style="font-size:12.5px">'+esc(r.basis||'样本不足')+'</td>'+
+      '</tr>';
+    }).join('')+'</tbody>';
+    $('#tbl').innerHTML=thead+tbody;
+    $('#resultCard').classList.remove('hidden');
+    $('#basisNote').textContent='口径：委员分只计入委员池（strict），综合得分 = 委员均分 × '+
+      ((DATA.scoring&&DATA.scoring.committeeWeight)||0.5)+' + 全员均分 × '+((DATA.scoring&&DATA.scoring.publicWeight)||0.5)+
+      '；某一池无有效样本时按另一池 100% 计。前 '+(DATA.site.finalistCount||8)+' 名标记为入围。';
+
+    // 未提交名单
+    var submitted={};
+    people.forEach(function(p){submitted[p.userId]=1;});
+    var missing=DATA.users.filter(function(u){return !submitted[u.id];});
+    if(missing.length){
+      $('#missingCard').classList.remove('hidden');
+      $('#missingBox').innerHTML='共 '+missing.length+' 人未提交：<br>'+
+        missing.map(function(u){return esc(u.name)+(u.dept?'（'+esc(u.dept)+'）':'');}).join('、');
+    } else {
+      $('#missingCard').classList.add('hidden');
+    }
+  }
+  function statCard(k,v){return '<div class="s"><div class="k">'+k+'</div><div class="v">'+v+'</div></div>';}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+  /* ---------- 导出 ---------- */
+  function toCsv(){
+    var head=['排名','序号','作品名称','提报人','部门','委员均分','委员样本','全员均分','全员样本','综合得分','说明','是否入围'];
+    var lines=[head.join(',')];
+    ROWS.forEach(function(r){
+      lines.push([r.rank,r.seq,csvCell(r.name),csvCell(r.submitter),csvCell(r.dept),
+        r.committeeAvg==null?'':r.committeeAvg.toFixed(2),r.committeeCount,
+        r.publicAvg==null?'':r.publicAvg.toFixed(2),r.publicCount,
+        r.combinedScore==null?'':r.combinedScore.toFixed(2),csvCell(r.basis),r.isFinalist?'是':'否'].join(','));
+    });
+    return '\uFEFF'+lines.join('\r\n');
+  }
+  function csvCell(s){ s=String(s==null?'':s); return /[",\n]/.test(s)?('"'+s.replace(/"/g,'""')+'"'):s; }
+
+  /* ---------- 事件 ---------- */
+  $('#btnCalc').onclick=function(){
+    var text=$('#codes').value.trim();
+    $('#msg').innerHTML='';
+    if(!text){ $('#msg').innerHTML='<div class="err">请先粘贴提交码。</div>'; return; }
+    loadData().then(function(){
+      var r=parseCodes(text);
+      if(!r.people.length){
+        $('#msg').innerHTML='<div class="err">没有解析到有效的提交码，请检查格式（应以 AI1| 开头）。</div>';
+        return;
+      }
+      var info='共 '+r.total+' 行，有效 '+r.people.length+' 人';
+      if(r.errors.length) info+='，'+r.errors.length+' 行格式有误';
+      $('#parseInfo').textContent=info;
+      if(r.errors.length){
+        $('#msg').innerHTML='<div class="warn">'+r.errors.slice(0,6).map(esc).join('<br>')+(r.errors.length>6?'<br>…':'')+'</div>';
+      }
+      render(r.people);
+    });
+  };
+
+  $('#btnClear').onclick=function(){
+    $('#codes').value='';
+    $('#parseInfo').textContent='';
+    $('#msg').innerHTML='';
+    ['#stats','#resultCard','#missingCard'].forEach(function(s){$(s).classList.add('hidden');});
+  };
+
+  $('#btnCsv').onclick=function(){
+    if(!ROWS) return;
+    var blob=new Blob([toCsv()],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='AI大赛评分汇总_'+new Date().toISOString().slice(0,10)+'.csv';
+    document.body.appendChild(a);a.click();a.remove();
+  };
+
+  $('#btnCopyTable').onclick=function(){
+    if(!ROWS) return;
+    var txt=['排名\t作品\t提报人\t委员均分\t全员均分\t综合得分'];
+    ROWS.forEach(function(r){
+      txt.push([r.rank,r.seq+'. '+r.name,r.submitter||'',fmt(r.committeeAvg),fmt(r.publicAvg),fmt(r.combinedScore)].join('\t'));
+    });
+    var ta=document.createElement('textarea');ta.value=txt.join('\n');document.body.appendChild(ta);
+    ta.select();try{document.execCommand('copy');alert('表格已复制，可直接粘贴到 Excel');}catch(e){alert('复制失败，请用导出 CSV');}
+    ta.remove();
+  };
+
+  // 示例：造 3 个提交码，验证汇总链路是否通畅
+  $('#btnSample').onclick=function(){
+    loadData().then(function(d){
+      var lines=[];
+      [['sample_li.jin','金犁','v',0.55],['sample_nan.yao','姚楠','c',0.78],['sample_ruichao.jin','靳瑞超','v',0.42]].forEach(function(p){
+        var segs=d.works.map(function(w,i){
+          var k=p[3]+(i%5)*0.03;
+          var dims=d.rubric.map(function(r){return Math.min(r.max,Math.max(0,Math.round(r.max*k)));});
+          return dims.join(',');
+        });
+        lines.push(['AI1',p[0],p[1],p[2]].join('|')+'|'+segs.join(';'));
+      });
+      $('#codes').value=lines.join('\n');
+      $('#btnCalc').click();
+    });
+  };
+
+  // 若从 index.html 带过来代码，自动填充
+  (function(){
+    var pre=new URLSearchParams(location.search).get('codes');
+    if(pre){ $('#codes').value=decodeURIComponent(pre); }
+  })();
+})();
+</script>
+</body>
+</html>
