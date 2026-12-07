@@ -29,7 +29,7 @@ h1{font-size:20px;font-weight:700;margin-bottom:8px;line-height:1.4}
 /* 放在 head：解析到此处即开始跳转，不等 body 渲染，用户几乎看不到本页 */
 (function(){
   var FALLBACK = "https://pool-appears-population-information.trycloudflare.com";
-  var LAN = "http://192.168.3.69:8899";
+  var LAN = "http://192.168.21.71:8899";
   var t = '';
   try { t = new URLSearchParams(location.search).get('t') || ''; } catch(e){}
   var done = false;
@@ -78,7 +78,7 @@ h1{font-size:20px;font-weight:700;margin-bottom:8px;line-height:1.4}
   <div class="sub">作品展示 · 评分评审台</div>
   <div class="err" id="err">暂时连不上评审服务器。</div>
   <a class="btn" id="go" href="#">重新进入评审台</a>
-  <a class="btn ghost" id="lan" href="http://192.168.3.69:8899">用内网地址进入（公司 WiFi）</a>
+  <a class="btn ghost" id="lan" href="http://192.168.21.71:8899">用内网地址进入（公司 WiFi）</a>
   <div class="tip">若反复失败，请稍等 1 分钟后刷新本页；或在公司 WiFi 下用内网地址进入。</div>
 </div>
 </body>
