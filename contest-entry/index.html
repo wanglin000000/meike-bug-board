@@ -28,7 +28,7 @@ h1{font-size:20px;font-weight:700;margin-bottom:8px;line-height:1.4}
 <script>
 /* 放在 head：解析到此处即开始跳转，不等 body 渲染，用户几乎看不到本页 */
 (function(){
-  var FALLBACK = "http://dzlp00561.local:8899";
+  var FALLBACK = "https://looking-gorgeous-trackbacks-engines.trycloudflare.com";
   var LAN = "http://192.168.21.71:8899";
   var t = '';
   try { t = new URLSearchParams(location.search).get('t') || ''; } catch(e){}
@@ -55,8 +55,17 @@ h1{font-size:20px;font-weight:700;margin-bottom:8px;line-height:1.4}
       var l=document.getElementById('lan'); if(l){ l.href=withToken(LAN); }
     });
   };
-  // 固定地址：立即跳转，不等待任何网络请求，也不会被任何配置改掉
-  go(FALLBACK);
+  // 双通道：先用极短超时探测内网，通就直连（最快）；不通改走公网隧道
+  var probe = new Image();
+  var settled = false;
+  var timer = setTimeout(function(){ if(!settled){ settled = true; go(FALLBACK); } }, 1200);
+  probe.onload = probe.onerror = function(){
+    if (settled) return;
+    settled = true; clearTimeout(timer);
+    // 能拿到 onload/onerror 说明内网服务有响应，直接用内网
+    go(LAN);
+  };
+  probe.src = LAN + '/favicon.ico?_=' + Date.now();
 })();
 </script>
 </head>
