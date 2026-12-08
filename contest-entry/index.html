@@ -55,17 +55,10 @@ h1{font-size:20px;font-weight:700;margin-bottom:8px;line-height:1.4}
       var l=document.getElementById('lan'); if(l){ l.href=withToken(LAN); }
     });
   };
-  // 双通道：先用极短超时探测内网，通就直连（最快）；不通改走公网隧道
-  var probe = new Image();
-  var settled = false;
-  var timer = setTimeout(function(){ if(!settled){ settled = true; go(FALLBACK); } }, 1200);
-  probe.onload = probe.onerror = function(){
-    if (settled) return;
-    settled = true; clearTimeout(timer);
-    // 能拿到 onload/onerror 说明内网服务有响应，直接用内网
-    go(LAN);
-  };
-  probe.src = LAN + '/favicon.ico?_=' + Date.now();
+  // 【重要】本页部署在 HTTPS(gh-pages)，浏览器禁止探测 http:// 内网地址（混合内容拦截），
+  // 因此不做内网探测，直接走 HTTPS 隧道 —— 内网与外网用户都能通。
+  // 内网用户若要更快，可在下方点「用内网地址进入」。
+  go(FALLBACK);
 })();
 </script>
 </head>
