@@ -46,6 +46,7 @@ a.ghost{display:inline-block;margin-left:10px;color:#fff;opacity:.9;font-size:13
     msg.textContent = '暂时无法连接，正在重试…';
   }
   var RAW = 'https://raw.githubusercontent.com/wanglin000000/meike-bug-board/main/issue-system/current-url.txt';
+  var API = 'https://api.github.com/repos/wanglin000000/meike-bug-board/contents/issue-system/current-url.txt?t=';
   function probe(base, cb){
     var done = false;
     var t = setTimeout(function(){ if(!done){ done = true; cb(false); } }, 20000);
@@ -54,7 +55,15 @@ a.ghost{display:inline-block;margin-left:10px;color:#fff;opacity:.9;font-size:13
     }).catch(function(){ if(!done){ done = true; clearTimeout(t); cb(false); } });
   }
   function getLatest(cb){
-    fetch(RAW + '?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ cb((t || '').trim()); }).catch(function(){ cb(''); });
+    // 先走 GitHub API（内容实时、无 CDN 缓存），失败再退回 raw.githubusercontent
+    fetch(API + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      if (j && j.content) {
+        try { var t = decodeURIComponent(escape(atob(j.content.replace(/\n/g, '')))).trim(); if (/^https?:\/\//.test(t)) return cb(t); } catch (e) {}
+      }
+      return fetch(RAW + '?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ cb((t || '').trim()); });
+    }).catch(function(){
+      fetch(RAW + '?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ cb((t || '').trim()); }).catch(function(){ cb(''); });
+    });
   }
   function attempt(){
     tries++;
