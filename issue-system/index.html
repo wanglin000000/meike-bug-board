@@ -45,20 +45,34 @@ a.ghost{display:inline-block;margin-left:10px;color:#fff;opacity:.9;font-size:13
     btn.style.display = 'inline-block';
     msg.textContent = '暂时无法连接，正在重试…';
   }
-  function probe(cb){
+  var RAW = 'https://raw.githubusercontent.com/wanglin000000/meike-bug-board/main/issue-system/current-url.txt';
+  function probe(base, cb){
     var done = false;
-    var t = setTimeout(function(){ if(!done){ done = true; cb(false); } }, 9000);
-    fetch(TUNNEL + '/api/health', { cache: 'no-store' }).then(function(r){
+    var t = setTimeout(function(){ if(!done){ done = true; cb(false); } }, 20000);
+    fetch(base + '/api/health', { cache: 'no-store' }).then(function(r){
       if(done) return; done = true; clearTimeout(t); cb(!!r.ok);
     }).catch(function(){ if(!done){ done = true; clearTimeout(t); cb(false); } });
   }
+  function getLatest(cb){
+    fetch(RAW + '?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ cb((t || '').trim()); }).catch(function(){ cb(''); });
+  }
   function attempt(){
     tries++;
-    probe(function(ok){
-      if (ok) { location.replace(TUNNEL); return; }
-      showWarn();
-      if (tries >= 6) msg.textContent = '仍在重试连接…（公网通道建立通常需要 1-3 分钟）';
-      clearTimeout(timer); timer = setTimeout(attempt, 5000);
+    getLatest(function(latest){
+      var list = [];
+      if (/^https?:\/\//.test(latest)) list.push(latest);
+      if (list.indexOf(TUNNEL) < 0) list.push(TUNNEL);
+      var i = 0;
+      (function next(){
+        if (i >= list.length) {
+          showWarn();
+          if (tries >= 6) msg.textContent = '仍在重试连接…（公网通道建立通常需要 1-3 分钟）';
+          clearTimeout(timer); timer = setTimeout(attempt, 5000);
+          return;
+        }
+        var base = list[i++];
+        probe(base, function(ok){ if (ok) { location.replace(base); } else { next(); } });
+      })();
     });
   }
   window.retry = function(){ tries = 0; warn.style.display = 'none'; btn.style.display = 'none'; spin.style.display = 'block'; msg.textContent = '正在重新检测…'; attempt(); };
