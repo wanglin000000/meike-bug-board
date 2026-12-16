@@ -33,7 +33,7 @@ a.ghost{display:inline-block;margin-left:10px;color:#fff;opacity:.9;font-size:13
 </div>
 <script>
 (function(){
-  var TUNNEL = "https://7c64e535ba603c.app.lhr.life";
+  var TUNNEL = "https://1554c71ff348ab.app.lhr.life";
   var LAN = "http://192.168.21.71:8901";
   var tries = 0, timer = null;
   var spin = document.getElementById('spin'), msg = document.getElementById('msg'),
@@ -49,7 +49,7 @@ a.ghost{display:inline-block;margin-left:10px;color:#fff;opacity:.9;font-size:13
   var API = 'https://api.github.com/repos/wanglin000000/meike-bug-board/contents/issue-system/current-url.txt?t=';
   function probe(base, cb){
     var done = false;
-    var t = setTimeout(function(){ if(!done){ done = true; cb(false); } }, 20000);
+    var t = setTimeout(function(){ if(!done){ done = true; cb(false); } }, 25000);
     fetch(base + '/api/health', { cache: 'no-store' }).then(function(r){
       if(done) return; done = true; clearTimeout(t); cb(!!r.ok);
     }).catch(function(){ if(!done){ done = true; clearTimeout(t); cb(false); } });
@@ -75,8 +75,8 @@ a.ghost{display:inline-block;margin-left:10px;color:#fff;opacity:.9;font-size:13
       (function next(){
         if (i >= list.length) {
           showWarn();
-          if (tries >= 6) msg.textContent = '仍在重试连接…（公网通道建立通常需要 1-3 分钟）';
-          clearTimeout(timer); timer = setTimeout(attempt, 5000);
+          if (tries >= 2) msg.textContent = '正在等待公网通道响应（免费通道偶尔慢，约需 10-30 秒）…';
+          clearTimeout(timer); timer = setTimeout(attempt, 15000);
           return;
         }
         var base = list[i++];
