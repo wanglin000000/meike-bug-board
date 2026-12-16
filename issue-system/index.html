@@ -6,29 +6,64 @@
 <title>业财系统工单系统</title>
 <style>
 body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(140deg,#0e2a63,#1d4ed8 60%,#3b82f6);min-height:100vh;display:flex;align-items:center;justify-content:center;color:#fff}
-.box{text-align:center;padding:30px}
+.box{text-align:center;padding:30px;max-width:420px}
 .box h1{font-size:20px;margin:0 0 8px}
-.box p{font-size:13px;opacity:.85;margin:6px 0 18px}
-a.btn{display:inline-block;background:#fff;color:#1d4ed8;text-decoration:none;font-weight:700;padding:10px 22px;border-radius:10px;font-size:14px}
-a.ghost{display:inline-block;margin-left:8px;color:#fff;opacity:.9;font-size:13px;text-decoration:underline}
+.box p{font-size:13px;opacity:.85;margin:6px 0 16px;line-height:1.6}
+a.btn,button.btn{display:inline-block;background:#fff;color:#1d4ed8;text-decoration:none;font-weight:700;padding:11px 24px;border-radius:10px;font-size:14px;border:none;cursor:pointer;font-family:inherit}
+a.ghost{display:inline-block;margin-left:10px;color:#fff;opacity:.9;font-size:13px;text-decoration:underline}
+.spin{width:30px;height:30px;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;margin:0 auto 14px;animation:r .8s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+.warn{display:none;background:rgba(255,255,255,.12);border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.7;margin-bottom:14px}
+.warn b{color:#ffe08a}
+.small{font-size:12px;opacity:.7;margin-top:14px}
 </style>
+</head>
+<body><div class="box">
+<div class="spin" id="spin"></div>
+<h1>业财系统工单系统</h1>
+<p id="msg">正在连接公网通道…</p>
+<div class="warn" id="warn">
+  <b>公网通道正在切换，暂时连不上。</b><br>
+  页面每 5 秒会自动重试；如果一直打不开，请点下面「重新检测」，或在公司网络内直接访问内网地址。
+</div>
+<button class="btn" id="btn" style="display:none" onclick="retry()">重新检测</button>
+<a class="btn" id="go" style="display:none" href="#">进入系统</a>
+<a class="ghost" href="http://192.168.21.71:8901">内网访问</a>
+<div class="small">提示：请通过本页链接访问（地址固定，会自动跳转到当前可用通道）</div>
+</div>
 <script>
 (function(){
   var TUNNEL = "https://b1b4dde447f423.app.lhr.life";
   var LAN = "http://192.168.21.71:8901";
-  // 立即跳转到系统
-  if (TUNNEL) location.replace(TUNNEL);
+  var tries = 0, timer = null;
+  var spin = document.getElementById('spin'), msg = document.getElementById('msg'),
+      warn = document.getElementById('warn'), btn = document.getElementById('btn'), go = document.getElementById('go');
+  if (go) go.href = TUNNEL;
+  function showWarn(){
+    spin.style.display = 'none';
+    warn.style.display = 'block';
+    btn.style.display = 'inline-block';
+    msg.textContent = '暂时无法连接，正在重试…';
+  }
+  function probe(cb){
+    var done = false;
+    var t = setTimeout(function(){ if(!done){ done = true; cb(false); } }, 6000);
+    fetch(TUNNEL + '/api/health', { cache: 'no-store' }).then(function(r){
+      if(done) return; done = true; clearTimeout(t); cb(!!r.ok);
+    }).catch(function(){ if(!done){ done = true; clearTimeout(t); cb(false); } });
+  }
+  function attempt(){
+    tries++;
+    probe(function(ok){
+      if (ok) { location.replace(TUNNEL); return; }
+      showWarn();
+      if (tries < 24) { clearTimeout(timer); timer = setTimeout(attempt, 5000); }
+      else { msg.textContent = '通道暂时不可用，请稍后点「重新检测」或联系管理员'; }
+    });
+  }
+  window.retry = function(){ tries = 0; warn.style.display = 'none'; btn.style.display = 'none'; spin.style.display = 'block'; msg.textContent = '正在重新检测…'; attempt(); };
+  attempt();
 })();
-</script>
-</head>
-<body><div class="box">
-<h1>业财系统工单系统</h1>
-<p>正在跳转…如未自动跳转，请点击下方按钮</p>
-<a class="btn" id="go" href="#">进入系统</a>
-<a class="ghost" href="http://192.168.21.71:8901">内网访问</a>
-</div>
-<script>
-document.getElementById('go').href = "https://b1b4dde447f423.app.lhr.life";
 </script>
 </body>
 </html>
