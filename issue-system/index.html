@@ -5,55 +5,69 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>业财系统工单系统</title>
 <style>
-body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(140deg,#0e2a63,#1d4ed8 60%,#3b82f6);min-height:100vh;display:flex;align-items:center;justify-content:center;color:#fff}
-.box{text-align:center;padding:30px;max-width:420px}
+html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#0e2a63}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f3f6fb}
+#cover{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,#0e2a63,#1d4ed8 60%,#3b82f6);color:#fff;text-align:center;padding:20px}
+.box{max-width:440px}
 .box h1{font-size:20px;margin:0 0 8px}
-.box p{font-size:13px;opacity:.85;margin:6px 0 16px;line-height:1.6}
-a.btn,button.btn{display:inline-block;background:#fff;color:#1d4ed8;text-decoration:none;font-weight:700;padding:11px 24px;border-radius:10px;font-size:14px;border:none;cursor:pointer;font-family:inherit}
-a.ghost{display:inline-block;margin-left:10px;color:#fff;opacity:.9;font-size:13px;text-decoration:underline}
+.box p{font-size:13px;opacity:.9;margin:6px 0 16px;line-height:1.7}
+.btn{display:inline-block;background:#fff;color:#1d4ed8;text-decoration:none;font-weight:700;padding:11px 24px;border-radius:10px;font-size:14px;border:none;cursor:pointer;font-family:inherit}
+.ghost{display:inline-block;margin-top:14px;color:#fff;opacity:.85;font-size:13px;text-decoration:underline}
 .spin{width:30px;height:30px;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;margin:0 auto 14px;animation:r .8s linear infinite}
 @keyframes r{to{transform:rotate(360deg)}}
-.warn{display:none;background:rgba(255,255,255,.12);border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.7;margin-bottom:14px}
-.warn b{color:#ffe08a}
 .small{font-size:12px;opacity:.7;margin-top:14px}
 </style>
 </head>
-<body><div class="box">
-<div class="spin" id="spin"></div>
-<h1>业财系统工单系统</h1>
-<p id="msg">正在连接公网通道…</p>
-<div class="warn" id="warn">
-  <b>公网通道正在切换，暂时连不上。</b><br>
-  页面每 5 秒会自动重试；如果一直打不开，请点下面「重新检测」，或在公司网络内直接访问内网地址。
-</div>
-<button class="btn" id="btn" style="display:none" onclick="retry()">重新检测</button>
-<a class="btn" id="go" style="display:none" href="#">进入系统</a>
-<a class="ghost" href="http://192.168.21.71:8901">内网访问</a>
-<div class="small">提示：请通过本页链接访问（地址固定，会自动跳转到当前可用通道）</div>
+<body>
+<iframe id="app" title="业财系统工单系统" allow="clipboard-read; clipboard-write"></iframe>
+<div id="cover">
+  <div class="box">
+    <div class="spin" id="spin"></div>
+    <h1>业财系统工单系统</h1>
+    <p id="msg">正在连接公网通道…</p>
+    <button class="btn" id="btn" style="display:none" onclick="retry()">重新检测</button>
+    <div class="small">固定入口地址不会变（github.io），后台通道自动切换，直接收藏本页即可。</div>
+    <a class="ghost" href="http://192.168.21.71:8901">公司内网访问</a>
+  </div>
 </div>
 <script>
 (function(){
+  // 固定入口页：地址栏始终是 github.io；内部用 iframe 加载当前可用的隧道地址。
+  // 隧道换域名时（trycloudflare 被回收），本页自动探测到新地址并切换 iframe，用户无感知。
   var TUNNEL = "https://saying-washing-librarian-seo.trycloudflare.com";
-  var LAN = "http://192.168.21.71:8901";
-  var tries = 0, timer = null;
-  var spin = document.getElementById('spin'), msg = document.getElementById('msg'),
-      warn = document.getElementById('warn'), btn = document.getElementById('btn'), go = document.getElementById('go');
-  if (go) go.href = TUNNEL;
-  function showWarn(){
-    spin.style.display = 'none';
-    warn.style.display = 'block';
-    btn.style.display = 'inline-block';
-    msg.textContent = '暂时无法连接，正在重试…';
-  }
+  var frame = document.getElementById('app');
+  var cover = document.getElementById('cover');
+  var spin = document.getElementById('spin');
+  var msg = document.getElementById('msg');
+  var btn = document.getElementById('btn');
+  var current = '';      // 当前 iframe 里加载的隧道地址
+  var signing = '';      // 正在探测的地址
+  var tries = 0;
   var RAW = 'https://raw.githubusercontent.com/wanglin000000/meike-bug-board/main/issue-system/current-url.txt';
   var API = 'https://api.github.com/repos/wanglin000000/meike-bug-board/contents/issue-system/current-url.txt?t=';
+
+  function showCover(text){
+    cover.style.display = 'flex';
+    spin.style.display = 'block';
+    msg.textContent = text || '正在连接公网通道…';
+    btn.style.display = 'none';
+  }
+  function hideCover(){ cover.style.display = 'none'; }
+  function showWarn(text){
+    cover.style.display = 'flex';
+    spin.style.display = 'none';
+    msg.textContent = text || '公网通道正在切换，请稍候…';
+    btn.style.display = 'inline-block';
+  }
+
   function probe(base, cb){
     var done = false;
-    var t = setTimeout(function(){ if(!done){ done = true; cb(false); } }, 25000);
-    fetch(base + '/api/health', { cache: 'no-store' }).then(function(r){
+    var t = setTimeout(function(){ if(!done){ done = true; cb(false); } }, 12000);
+    fetch(base + '/api/health?t=' + Date.now(), { cache: 'no-store' }).then(function(r){
       if(done) return; done = true; clearTimeout(t); cb(!!r.ok);
     }).catch(function(){ if(!done){ done = true; clearTimeout(t); cb(false); } });
   }
+
   function getLatest(cb){
     // 先走 GitHub API（内容实时、无 CDN 缓存），失败再退回 raw.githubusercontent
     fetch(API + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
@@ -65,26 +79,78 @@ a.ghost{display:inline-block;margin-left:10px;color:#fff;opacity:.9;font-size:13
       fetch(RAW + '?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ cb((t || '').trim()); }).catch(function(){ cb(''); });
     });
   }
-  function attempt(){
-    tries++;
+
+  function pickAndLoad(){
     getLatest(function(latest){
-      var list = [];
-      if (/^https?:\/\//.test(latest)) list.push(latest);
-      if (list.indexOf(TUNNEL) < 0) list.push(TUNNEL);
+      var candidates = [];
+      if (/^https?:\/\//.test(latest)) candidates.push(latest);
+      if (TUNNEL && candidates.indexOf(TUNNEL) < 0) candidates.push(TUNNEL);
+      if (current && candidates.indexOf(current) < 0) candidates.push(current);
       var i = 0;
       (function next(){
-        if (i >= list.length) {
-          showWarn();
-          if (tries >= 2) msg.textContent = '正在等待公网通道响应（免费通道偶尔慢，约需 10-30 秒）…';
-          clearTimeout(timer); timer = setTimeout(attempt, 15000);
+        if (i >= candidates.length) {
+          tries++;
+          showWarn(tries >= 2 ? '通道正在恢复中（免费通道切换约需 10-30 秒），页面会自动重试…' : '公网通道暂时不可用，正在重试…');
+          setTimeout(attempt, 10000);
           return;
         }
-        var base = list[i++];
-        probe(base, function(ok){ if (ok) { location.replace(base); } else { next(); } });
+        var base = candidates[i++];
+        probe(base, function(ok){
+          if (ok) {
+            if (base !== current) {
+              current = base;
+              frame.src = base + '/';
+            }
+            hideCover();
+            setTimeout(sendToken, 2500);
+          } else { next(); }
+        });
       })();
     });
   }
-  window.retry = function(){ tries = 0; warn.style.display = 'none'; btn.style.display = 'none'; spin.style.display = 'block'; msg.textContent = '正在重新检测…'; attempt(); };
+
+  function attempt(){
+    tries++;
+    showCover(tries > 1 ? '正在重新连接通道（约 10-30 秒）…' : '正在连接公网通道…');
+    pickAndLoad();
+  }
+  window.retry = function(){ tries = 0; attempt(); };
+
+  // 定时健康检查：当前 iframe 的隧道挂了（被回收）就自动找新地址切换
+  setInterval(function(){
+    if (!current) return;
+    probe(current, function(ok){
+      if (ok) return;
+      // 当前通道挂了：去拿最新地址，找到可用的就切 iframe
+      getLatest(function(latest){
+        if (!/^https?:\/\//.test(latest)) return;
+        if (latest === current) return;
+        probe(latest, function(ok2){
+          if (ok2 && latest !== current) {
+            current = latest;
+            frame.src = latest + '/';
+            setTimeout(sendToken, 2500);
+          }
+        });
+      });
+    });
+  }, 20000);
+
+  /* ---- 登录态跨隧道保持：token 存在 github.io 本地，iframe 换域名后自动注入，免重新登录 ---- */
+  function storeToken(t){ try { if (t) localStorage.setItem('iss_tok', t); else localStorage.removeItem('iss_tok'); } catch (e) {} }
+  function readToken(){ try { return localStorage.getItem('iss_tok') || ''; } catch (e) { return ''; } }
+  function sendToken(){
+    var t = readToken();
+    if (!t) return;
+    try { if (frame.contentWindow) frame.contentWindow.postMessage({ type: 'iss-token', token: t }, '*'); } catch (e) {}
+  }
+  frame.addEventListener('load', function(){ setTimeout(sendToken, 300); setTimeout(sendToken, 1500); });
+  window.addEventListener('message', function(ev){
+    var d = (ev && ev.data) || {};
+    if (d.type === 'iss-token') { if (d.token) storeToken(d.token); else storeToken(''); }
+    if (d.type === 'iss-want-token') { sendToken(); }
+  });
+
   attempt();
 })();
 </script>
