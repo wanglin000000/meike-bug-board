@@ -34,7 +34,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,"PingFa
 (function(){
   // 固定入口页：地址栏始终是 github.io；内部用 iframe 加载当前可用的隧道地址。
   // 隧道换域名时（trycloudflare 被回收），本页自动探测到新地址并切换 iframe，用户无感知。
-  var TUNNEL = "https://racial-thickness-outline-usage.trycloudflare.com";
+  var TUNNEL = "https://05c3e9fcc97695.app.lhr.life";
   var frame = document.getElementById('app');
   var cover = document.getElementById('cover');
   var spin = document.getElementById('spin');
@@ -62,7 +62,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,"PingFa
 
   function probe(base, cb){
     var done = false;
-    var t = setTimeout(function(){ if(!done){ done = true; cb(false); } }, 12000);
+    var t = setTimeout(function(){ if(!done){ done = true; cb(false); } }, 8000);
     fetch(base + '/api/health?t=' + Date.now(), { cache: 'no-store' }).then(function(r){
       if(done) return; done = true; clearTimeout(t); cb(!!r.ok);
     }).catch(function(){ if(!done){ done = true; clearTimeout(t); cb(false); } });
@@ -116,7 +116,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,"PingFa
   }
   window.retry = function(){ tries = 0; attempt(); };
 
-  // 定时健康检查：当前 iframe 的隧道挂了（被回收）就自动找新地址切换
+  // 定时健康检查：当前 iframe 的隧道挂了（被回收）就自动找新地址切换（15秒检测一次）
   setInterval(function(){
     if (!current) return;
     probe(current, function(ok){
@@ -134,7 +134,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,"PingFa
         });
       });
     });
-  }, 20000);
+  }, 15000);
 
   /* ---- 登录态跨隧道保持：token 存在 github.io 本地，iframe 换域名后自动注入，免重新登录 ---- */
   function storeToken(t){ try { if (t) localStorage.setItem('iss_tok', t); else localStorage.removeItem('iss_tok'); } catch (e) {} }
